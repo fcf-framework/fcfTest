@@ -205,8 +205,9 @@ FCF_TEST_DEFINE("fcfTest", "duration", "duration single measurement (simple)"){
 namespace {
   uint64_t simulate_work(uint64_t iterations) {
       volatile uint64_t result = 0;
-      for (volatile uint64_t i = 0; i < iterations; (void)(i = i + 1)) {
+      for (volatile uint64_t i = 0; i < iterations;) {
           result += (i * i) % 12345;
+          i = i + 1;
       }
       return result;
   }

@@ -40,7 +40,10 @@ FCF_TEST_DEFINE("fcfTest", "duration-measurement", "duration-measurement-release
       options.correction = 0;
       fcf::NTest::Duration duration(options);
       duration.begin();
-      for(volatile size_t j = 0; j < 15; (void)(j = j + 1)){ dummy = dummy + 1; }
+      for(volatile size_t j = 0; j < 15;){ 
+        dummy = dummy + 1;
+        j = j + 1;
+      }
       duration.end();
       td += duration.duration();
     }
@@ -49,15 +52,19 @@ FCF_TEST_DEFINE("fcfTest", "duration-measurement", "duration-measurement-release
       options.correction = 1;
       fcf::NTest::Duration duration(options);
       duration.begin();
-      for(volatile size_t j = 0; j < 15; (void)(j = j + 1)){ dummy = dummy + 1; }
+      for(volatile size_t j = 0; j < 15; ){ 
+        dummy = dummy + 1;
+        j = j + 1;
+      }
       duration.end();
       tdCorrection += duration.duration();
     }
 
     for(size_t i = 0; i < size; ++i){
       unsigned long long beg = fcf::NTest::SteadyClock()();
-      for(volatile size_t j = 0; j < 15; (void)(j = j + 1)){ 
-        dummy = dummy + 1; 
+      for(volatile size_t j = 0; j < 15;){ 
+        dummy = dummy + 1;
+        j = j + 1;
       }
       unsigned long long end = fcf::NTest::SteadyClock()();
       unsigned long long dur = end - beg;
@@ -91,7 +98,10 @@ FCF_TEST_DEFINE("fcfTest", "duration-measurement", "duration-measurement-release
       options.iterations = iterations;
       fcf::NTest::Duration duration(options);
       duration([&](){
-        for(j = 0; j < innerLoopIterations; (void)(j = j + 1)){ dummy = dummy + 1; }
+        for(j = 0; j < innerLoopIterations;){ 
+          dummy = dummy + 1;
+          j = j + 1;
+        }
       });
       td += duration.duration();
     }
@@ -101,37 +111,45 @@ FCF_TEST_DEFINE("fcfTest", "duration-measurement", "duration-measurement-release
       options.iterations = iterations;
       fcf::NTest::Duration duration(options);
       duration([&](){
-        for(j = 0; j < innerLoopIterations; (void)(j = j + 1)){ dummy = dummy + 1; }
+        for(j = 0; j < innerLoopIterations;){ 
+          dummy = dummy + 1;
+          j = j + 1;
+        }
       });
       tdCorrection += duration.duration();
     }
-    for(volatile size_t i = 0; i < size; (void)(i = i + 1)){
+    for(volatile size_t i = 0; i < size;){
       fcf::NTest::Duration::Options options;
       options.correction = 0;
       options.measurementStep = 1000;
       options.iterations = iterations;
       fcf::NTest::Duration duration(options);
       duration([&](){
-        for(j = 0; j < innerLoopIterations; (void)(j = j + 1)){
+        for(j = 0; j < innerLoopIterations;){
           dummy = dummy + 1;
+          j = j + 1;
         }
       });
       tdAvgCorrection += duration.duration();
+      i = i + 1;
     }
 
-    for(volatile size_t i = 0; i < size; (void)(i = i + 1)){
+    for(volatile size_t i = 0; i < size;){
       fcf::NTest::Duration::Options options;
       options.correction = 0;
       fcf::NTest::Duration duration(options);
       duration.begin();
-      for(k = 0; k < iterations; (void)(k = k + 1)){
-        for(j = 0; j < innerLoopIterations; (void)(j = j + 1)){
+      for(k = 0; k < iterations;){
+        for(j = 0; j < innerLoopIterations;){
           dummy = dummy + 1;
+          j = j + 1;
         }
+        k = k + 1;
       }
       duration.end();
 
       tdClear += duration.duration();
+      i = i + 1;
     }
 
 
