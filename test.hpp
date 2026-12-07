@@ -2051,7 +2051,7 @@ namespace fcf {
 
       private:
         inline void _prepare(size_t a_step);
-        void _appendHistogram(size_t a_level, TimeDuration a_value, size_t a_count, int a_histogramBins, size_t a_ignoreStart = 0, size_t a_ignoreEnd = 0);
+        void _appendHistogram(size_t a_level, TimeDuration a_value, size_t a_count, int a_histogramBins);
 
         TimePoint                 _timepoint;
         std::vector<Measurement>  _measurements;
@@ -3265,31 +3265,32 @@ namespace fcf {
           double area1 = heights.left + heights.center / 2;
           double expected = half - sum;
           if (half <= area1 + sum) {
-            //   /|
-            //  / |
-            // |  |
-            // ---
-            // expected = (lh + xh) / 2;
-            // expected = (lh + lh + (h-lh)*k) / 2;
-            //
-            // 2*expected - 2*lh
-            // ----------------- = k
-            //   h - lh
-            //
+            /*   /|
+             *  / |
+             * |  |
+             * ---
+             * expected = (lh + xh) / 2;
+             * expected = (lh + lh + (h-lh)*k) / 2;
+             *
+             * 2*expected - 2*lh
+             * ----------------- = k
+             *   h - lh
+             */
             medianPosition = heights.center != heights.left ? (double)i + std::abs(2*(expected-heights.left) / (heights.center - heights.left))
                                                                 : 0.5;
           } else {
-            // |\
-            // | \
-            // |  |
-            // ---
-            // expected = (h + xh) / 2;
-            // expected = (h + h - (h-rh)*(1-k)) / 2;
-            //
-            //      2*expected - 2*h
-            // 1 - ------------------ = k
-            //        h - rh
-            //
+            /*
+             * |\
+             * | \
+             * |  |
+             * ---
+             * expected = (h + xh) / 2;
+             * expected = (h + h - (h-rh)*(1-k)) / 2;
+             *
+             *      2*expected - 2*h
+             * 1 - ------------------ = k
+             *        h - rh
+             */
             medianPosition = heights.center != heights.left ? (double)i + 1 - std::abs(2*(expected-heights.center) / (heights.center - heights.right))
                                                                 : 0.5;
           }
@@ -3934,7 +3935,7 @@ namespace fcf {
                   m.min = std::min(avgDiff, m.min);
                   m.max = std::max(avgDiff, m.max);
                 }
-                _appendHistogram(i, diff, iterations, histogramBins, startLevel, endLevel);
+                _appendHistogram(i, diff, iterations, histogramBins);
             }
           }
         }
@@ -3945,7 +3946,7 @@ namespace fcf {
         unsigned long long totalDuration = currentTimepoint - calcBeginTime;
         unsigned long long excludedDiff  = totalDuration > calcDuration ? totalDuration - calcDuration : 0;
         for(size_t i = 0; i < _measurements.size(); ++i) {
-          if (i >= a_beginLevel && i < a_endLevel) {
+          if ((int)i >= a_beginLevel && (int)i < a_endLevel) {
             continue;
           }
           if (!_measurements[i].pause) {
@@ -4230,12 +4231,12 @@ namespace fcf {
     }
 
     template <typename TClock>
-    void DurationBasic<TClock>::_appendHistogram(size_t a_level, TimeDuration a_value, size_t a_count, int a_histogramBins, size_t a_ignoreStart, size_t a_ignoreEnd) {
+    void DurationBasic<TClock>::_appendHistogram(size_t a_level, TimeDuration a_value, size_t a_count, int a_histogramBins) {
       if (a_level >= _measurements.size()) {
         return;
       }
 
-      if (!_measurements[a_level].histogram.overflow(a_value, true) && (_measurements[a_level].histogram.size() == a_histogramBins || a_histogramBins < 0)) {
+      if (!_measurements[a_level].histogram.overflow(a_value, true) && (_measurements[a_level].histogram.size() == (size_t)a_histogramBins || a_histogramBins < 0)) {
         _measurements[a_level].histogram.append(a_value, a_count);
       } else {
         if (a_histogramBins >= 0) {
